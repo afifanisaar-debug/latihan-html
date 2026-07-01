@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulir Laporan Lapangan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f0f2f5;
+    --ink:#000000;
+    --ink-soft:#6B6659;
+    --line:#D8D2C2;
+    --accent:#000000;
+    --accent-soft:#E8D9CE;
+    --olive:#ffffff;
+    --card:#FFFFFF;
+    --danger:#B23B2E;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Segoe UI',sans-serif;
+    padding:32px 16px 64px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{
+    max-width:640px;
+    margin:0 auto;
+  }
+
+  header.page-head{
+    margin-bottom:28px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:12px;
+  }
+  header.page-head h1{
+    font-family:'Segoe UI',sans-serif;
+    font-weight:700;
+    font-size:clamp(26px,5vw,34px);
+    margin:0;
+    letter-spacing:-0.5px;
+  }
+  header.page-head p{
+    margin:6px 0 0;
+    color:var(--ink-soft);
+    font-size:14px;
+  }
+  .eyebrow{
+    font-family:'Segoe UI',sans-serif;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.12em;
+    color:var(--accent);
+    white-space:nowrap;
+  }
+
+  form.card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:24px;
+    box-shadow:0 1px 0 var(--line);
+  }
+
+  .field{margin-bottom:22px;}
+  .field:last-child{margin-bottom:0;}
+  label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:8px;
+    color:var(--ink);
+  }
+  label .req{color:var(--accent);}
+  .hint{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:6px;
+  }
+
+  /* Dropzone foto */
+  .dropzone{
+    border:1.5px dashed var(--line);
+    border-radius:6px;
+    padding:20px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+    position:relative;
+  }
+  .dropzone:hover, .dropzone.drag{
+    border-color:var(--accent);
+    background:var(--accent-soft);
+  }
+  .dropzone input[type=file]{
+    position:absolute;
+    inset:0;
+    opacity:0;
+    cursor:pointer;
+  }
+  .dropzone .dz-icon{
+    font-size:22px;
+    margin-bottom:6px;
+    color:var(--olive);
+  }
+  .dropzone .dz-text{
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .dropzone .dz-text b{color:var(--ink);}
+
+  .preview-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(84px,1fr));
+    gap:8px;
+    margin-top:12px;
+  }
+  .preview-item{
+    position:relative;
+    aspect-ratio:1;
+    border-radius:5px;
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .preview-item img{
+    width:100%;height:100%;object-fit:cover;display:block;
+  }
+  .preview-item button{
+    position:absolute;
+    top:3px;right:3px;
+    width:20px;height:20px;
+    border:none;
+    border-radius:50%;
+    background:rgba(30,28,24,0.7);
+    color:#fff;
+    font-size:12px;
+    line-height:1;
+    cursor:pointer;
+  }
+
+  input[type=text], input[type=datetime-local], textarea{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:5px;
+    font-family:'Segoe UI',sans-serif;
+    font-size:14px;
+    color:var(--ink);
+    background:#FCFBF8;
+  }
+  input[type=datetime-local]{font-family:'Segoe UI',sans-serif; font-size:13px;}
+  textarea{min-height:96px; resize:vertical; line-height:1.5;}
+  input:focus, textarea:focus{
+    outline:2px solid var(--olive);
+    outline-offset:1px;
+    border-color:var(--olive);
+  }
+
+  .submit-row{
+    margin-top:26px;
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+  }
+  button.primary{
+    background:var(--ink);
+    color:#ffffff;
+    border:none;
+    padding:11px 20px;
+    border-radius:5px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:'Segoe UI',sans-serif;
+    transition:background .15s ease;
+  }
+  button.primary:hover{background:var(--accent);}
+  button.primary:disabled{background:var(--ink-soft); cursor:not-allowed;}
+
+  .error{
+    color:var(--danger);
+    font-size:12px;
+    margin-top:6px;
+    display:none;
+  }
+  .field.has-error input, .field.has-error .dropzone, .field.has-error textarea{
+    border-color:var(--danger);
+  }
+  .field.has-error .error{display:block;}
+
+  /* Toast */
+  .toast{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--ink);
+    color:#fff;
+    padding:10px 18px;
+    border-radius:5px;
+    font-size:13px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+    z-index:20;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  /* Daftar laporan */
+  .list-head{
+    margin:36px 0 14px;
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+  }
+  .list-head h2{
+    font-family:'Segoe UI',sans-serif;
+    font-size:18px;
+    margin:0;
+  }
+  .list-head span{
+    font-family:'Segoe UI',sans-serif;
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+
+  .empty-state{
+    border:1px dashed var(--line);
+    border-radius:6px;
+    padding:28px 16px;
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:13px;
+  }
+
+  .report{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:16px;
+    margin-bottom:12px;
+    position:relative;
+    overflow:hidden;
+  }
+  .report .stamp{
+    position:absolute;
+    top:12px;
+    right:14px;
+    font-family:'Segoe UI',sans-serif;
+    font-size:10.5px;
+    color:var(--olive);
+    border:1.5px solid var(--olive);
+    border-radius:4px;
+    padding:3px 7px;
+    transform:rotate(3deg);
+    letter-spacing:0.03em;
+    white-space:nowrap;
+  }
+  .report .notes{
+    font-size:14px;
+    line-height:1.55;
+    margin:6px 0 12px;
+    padding-right:90px;
+    white-space:pre-wrap;
+  }
+  .report .thumbs{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .report .thumbs img{
+    width:64px;height:64px;
+    object-fit:cover;
+    border-radius:4px;
+    border:1px solid var(--line);
+  }
+  .report .no-notes{color:var(--ink-soft); font-style:italic;}
+  .report .del{
+    margin-top:10px;
+    font-size:11px;
+    color:var(--ink-soft);
+    background:none;
+    border:none;
+    cursor:pointer;
+    text-decoration:underline;
+    padding:0;
+  }
+  .report .del:hover{color:var(--danger);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="page-head">
+    <div>
+      <h1>Laporan Lapangan</h1>
+      <p>Unggah foto, waktu, dan catatan kegiatan.</p>
+    </div>
+    <span class="eyebrow" id="today-badge">—</span>
+  </header>
+
+  <form class="card" id="report-form" novalidate>
+    <div class="field" id="field-photo">
+      <label>Foto <span class="req">*</span></label>
+      <div class="dropzone" id="dropzone">
+        <div class="dz-icon">📷</div>
+        <div class="dz-text"><b>Ketuk untuk memilih foto</b><br>atau seret &amp; letakkan di sini</div>
+        <input type="file" id="photo-input" accept="image/*" multiple capture="environment">
+      </div>
+      <div class="preview-grid" id="preview-grid"></div>
+      <p class="error">Tambahkan minimal satu foto.</p>
+    </div>
+
+    <div class="field" id="field-time">
+      <label for="time-input">Waktu <span class="req">*</span></label>
+      <input type="datetime-local" id="time-input">
+      <p class="hint">Terisi otomatis dengan waktu saat ini — ubah bila perlu.</p>
+      <p class="error">Isi waktu laporan.</p>
+    </div>
+
+    <div class="field" id="field-notes">
+      <label for="notes-input">Catatan</label>
+      <textarea id="notes-input" placeholder="Tuliskan kondisi, temuan, atau keterangan lain..."></textarea>
+      <p class="hint">Opsional, tapi sangat membantu untuk konteks laporan.</p>
+    </div>
+
+    <div class="submit-row">
+      <button type="submit" class="primary" id="submit-btn">Simpan Laporan</button>
+    </div>
+  </form>
+
+  <div class="list-head">
+    <h2>Riwayat Laporan</h2>
+    <span id="count-badge">0 laporan</span>
+  </div>
+
+  <div id="report-list"></div>
+</div>
+
+<div class="toast" id="toast">Laporan tersimpan</div>
+
+<script>
+  const dropzone = document.getElementById('dropzone');
+  const photoInput = document.getElementById('photo-input');
+  const previewGrid = document.getElementById('preview-grid');
+  const timeInput = document.getElementById('time-input');
+  const notesInput = document.getElementById('notes-input');
+  const form = document.getElementById('report-form');
+  const reportList = document.getElementById('report-list');
+  const countBadge = document.getElementById('count-badge');
+  const toast = document.getElementById('toast');
+  const todayBadge = document.getElementById('today-badge');
+
+  let photos = []; // { dataUrl }
+  let reports = []; // in-memory only (tidak disimpan permanen)
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+
+  function nowLocalValue(){
+    const d = new Date();
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function formatStamp(value){
+    const d = new Date(value);
+    if(isNaN(d)) return '—';
+    const bulan = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov','Des'];
+    return `${pad(d.getDate())} ${bulan[d.getMonth()]} ${d.getFullYear()} · ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  timeInput.value = nowLocalValue();
+  todayBadge.textContent = formatStamp(new Date());
+
+  // --- Upload foto ---
+  dropzone.addEventListener('click', (e) => {
+    if(e.target !== photoInput) photoInput.click();
+  });
+  ['dragover','dragleave','drop'].forEach(evt => {
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropzone.classList.toggle('drag', evt === 'dragover');
+    });
+  });
+  dropzone.addEventListener('drop', (e) => handleFiles(e.dataTransfer.files));
+  photoInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+  function handleFiles(fileList){
+    [...fileList].forEach(file => {
+      if(!file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        photos.push(e.target.result);
+        renderPreview();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderPreview(){
+    previewGrid.innerHTML = '';
+    photos.forEach((src, i) => {
+      const item = document.createElement('div');
+      item.className = 'preview-item';
+      item.innerHTML = `<img src="${src}" alt="Pratinjau foto ${i+1}"><button type="button" aria-label="Hapus foto">×</button>`;
+      item.querySelector('button').addEventListener('click', () => {
+        photos.splice(i,1);
+        renderPreview();
+      });
+      previewGrid.appendChild(item);
+    });
+  }
+
+  // --- Submit ---
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let valid = true;
+
+    const photoField = document.getElementById('field-photo');
+    const timeField = document.getElementById('field-time');
+    photoField.classList.toggle('has-error', photos.length === 0);
+    timeField.classList.toggle('has-error', !timeInput.value);
+    if(photos.length === 0 || !timeInput.value) valid = false;
+
+    if(!valid) return;
+
+    reports.unshift({
+      id: Date.now(),
+      photos: [...photos],
+      time: timeInput.value,
+      notes: notesInput.value.trim()
+    });
+
+    photos = [];
+    renderPreview();
+    notesInput.value = '';
+    timeInput.value = nowLocalValue();
+    photoField.classList.remove('has-error');
+    timeField.classList.remove('has-error');
+
+    renderReports();
+    showToast('Laporan tersimpan');
+  });
+
+  function renderReports(){
+    countBadge.textContent = `${reports.length} laporan`;
+    if(reports.length === 0){
+      reportList.innerHTML = '<div class="empty-state">Belum ada laporan. Laporan yang disimpan akan muncul di sini.</div>';
+      return;
+    }
+    reportList.innerHTML = reports.map(r => `
+      <div class="report">
+        <span class="stamp">${formatStamp(r.time)}</span>
+        <div class="notes">${r.notes ? escapeHtml(r.notes) : '<span class="no-notes">Tidak ada catatan.</span>'}</div>
+        <div class="thumbs">
+          ${r.photos.map(src => `<img src="${src}" alt="Foto laporan">`).join('')}
+        </div>
+        <button class="del" data-id="${r.id}">Hapus laporan ini</button>
+      </div>
+    `).join('');
+
+    reportList.querySelectorAll('.del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        reports = reports.filter(r => r.id !== Number(btn.dataset.id));
+        renderReports();
+      });
+    });
+  }
+
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  renderReports();
+</script>
+
+</body>
+</html>

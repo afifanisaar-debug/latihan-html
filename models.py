@@ -5,7 +5,9 @@
 # kita tulis class Python, SQLAlchemy yang urus SQL-nya.
 # ============================================================
 
-from sqlalchemy import Column, Integer, String
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
 from database import Base
 
 # Class User merepresentasikan tabel bernama "users" di database.
@@ -37,3 +39,26 @@ class User(Base):
 
     # Nama file foto profil. Kosong kalau belum upload.
     photo = Column(String, nullable=True)
+
+    # Relasi: satu user bisa punya banyak laporan harian
+    daily_reports = relationship("DailyReport", back_populates="owner")
+
+
+class DailyReport(Base):
+    __tablename__ = "daily_reports"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    # Menghubungkan laporan ke user yang membuatnya
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+
+    # Nama file foto laporan (disimpan di static/uploads, sama seperti foto profil)
+    photo = Column(String, nullable=True)
+
+    # Waktu laporan. Diisi dari form (input datetime-local di HTML)
+    waktu = Column(DateTime, nullable=False)
+
+    # Catatan / isi laporan
+    catatan = Column(Text, nullable=True)
+
+    owner = relationship("User", back_populates="daily_reports")

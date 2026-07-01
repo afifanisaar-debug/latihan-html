@@ -12,7 +12,8 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
 from database import get_db
-from models import User
+from datetime import datetime
+from models import User, DailyReport # tambahkan DailyReport di import ini
 
 router = APIRouter()
 templates = Jinja2Templates(directory="templates")
@@ -126,3 +127,61 @@ def delete_account(user_id: int, db: Session = Depends(get_db)):
     db.commit()
 
     return RedirectResponse(url="/login", status_code=303)
+
+# ── HALAMAN LAPORAN HARIAN (Read) ──────────────────────────
+@router.get("/daily-report/{user_id}", response_class=HTMLResponse)
+def view_daily_report_page(user_id: int, request: Request, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User tidak ditemukan")
+
+    # Ambil riwayat laporan milik user ini, terbaru duluan
+    reports = (
+        db.query(DailyReport)
+        .filter(DailyReport.user_id == user_id)
+        .order_by(DailyReport.waktu.desc())
+        .all()
+    )
+
+    return templates.TemplateResponse(request, "dailyreport.html", {
+        "user": user,
+        "reports": reports
+    })
+
+# ── SIMPAN LAPORAN HARIAN (Create) ─────────────────────────
+@router.post("/daily-report/{user_id}")
+async def create_daily_report(
+    user_id: int,
+    waktu: str = Form(...),
+    catatan: str = Form(""),
+    photo: UploadFile = File(None),
+    db: Session = Depends(get_db)
+):
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User tidak ditemukan")
+
+    unique_filename = None
+
+    # Simpan foto kalau ada, pakai pola UUID yang sama seperti upload_photo
+    if photo and photo.filename:
+        file_extension = photo.filename.split(".")[-1]
+        unique_filename = f"{uuid.uuid4()}.{file_extension}"
+        file_path = os.path.join(UPLOAD_DIR, unique_filename)
+
+        contents = await photo.read()
+        with open(file_path, "wb") as f:
+            f.write(contents)
+
+    laporan_baru = DailyReport(
+        user_id=user_id,
+        photo=unique_filename,
+        # input datetime-local kirim format "2026-07-01T14:30"
+        waktu=datetime.fromisoformat(waktu),
+        catatan=catatan
+    )
+
+    db.add(laporan_baru)
+    db.commit()
+
+    return RedirectResponse(url=f"/daily-report/{user_id}", status_code=303)
